@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=VS Code (X11 - vscode-glass)
+Comment=Launch VS Code with X11 for window transparency
+Exec=env ELECTRON_OZONE_PLATFORM_HINT=x11 /usr/bin/code %F
+Icon=code
+Terminal=false
+Type=Application
+Categories=Development;IDE;TextEditor;
+StartupNotify=true
+MimeType=text/plain;text/html;text/xml;application/json;
+Keywords=code;vscode;development;editor;

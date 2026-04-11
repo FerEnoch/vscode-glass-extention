@@ -1,0 +1,7 @@
+#!/bin/bash
+# Launch VS Code with X11 platform for vscode-glass window-opacity support
+# Put this script in your PATH (e.g., ~/.local/bin/code-x11) and run:
+#   chmod +x code-x11
+#   code-x11
+
+ELECTRON_OZONE_PLATFORM_HINT=x11 exec /usr/bin/code "$@"

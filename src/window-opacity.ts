@@ -7,6 +7,16 @@ const execAsync = promisify(exec);
 /** Maximum opacity value for `_NET_WM_WINDOW_OPACITY` property (`0xFFFFFFFF = 4294967295`). */
 const MAX_XPROP_VALUE = 0xFFFFFFFF;
 
+/** Matches known VS Code / VSCodium WM_CLASS variants across distributions/builds. */
+function isEditorWmClass(wmClass: string): boolean {
+  return /(code|vscodium|code-oss|code - oss|insiders)/i.test(wmClass);
+}
+
+/** Parses the first hex window id from xprop output (e.g. 0x3a00007). */
+function parseFirstWindowId(output: string): string | undefined {
+  return output.match(/0x[0-9a-fA-F]+/)?.[0];
+}
+
 /**
  * Converts an opacity float (0.0–1.0) to the integer value expected by `_NET_WM_WINDOW_OPACITY`.
  *
@@ -60,14 +70,30 @@ export async function discoverWindowIds(): Promise<string[]> {
     for (const wid of idMatches) {
       try {
         const { stdout: wmClass } = await execAsync(`xprop -id ${wid} WM_CLASS`);
-        // Match VS Code: WM_CLASS = "code", "Code" or VSCodium: "vscodium", "VSCodium"
-        if (/"(code|vscodium)"/i.test(wmClass)) {
+        if (isEditorWmClass(wmClass)) {
           matching.push(wid);
         }
       } catch {
         // Skip windows that can't be queried
       }
     }
+
+    // Fallback: if list matching fails, try active window (useful on some Wayland/XWayland setups)
+    if (matching.length === 0) {
+      try {
+        const { stdout: active } = await execAsync('xprop -root _NET_ACTIVE_WINDOW');
+        const activeWid = parseFirstWindowId(active);
+        if (activeWid && activeWid !== '0x0') {
+          const { stdout: activeClass } = await execAsync(`xprop -id ${activeWid} WM_CLASS`);
+          if (isEditorWmClass(activeClass)) {
+            matching.push(activeWid);
+          }
+        }
+      } catch {
+        // Ignore fallback errors
+      }
+    }
+
     return matching;
   } catch {
     return [];
@@ -111,12 +137,14 @@ export async function discoverWithRetry(
  *
  * @param opacity - Opacity value between 0.1 and 1.0
  */
-export async function apply(opacity: number): Promise<void> {
+export async function apply(opacity: number, out?: vscode.OutputChannel): Promise<void> {
   if (process.platform !== 'linux') {
+    out?.appendLine('[window-opacity] not linux, skipping');
     return; // silent no-op on non-Linux
   }
 
   const available = await isXpropAvailable();
+  out?.appendLine(`[window-opacity] xprop available=${available}`);
   if (!available) {
     vscode.window.showWarningMessage(
       'vscode-glass: xprop not found. Install it with: sudo apt install x11-utils'
@@ -125,23 +153,26 @@ export async function apply(opacity: number): Promise<void> {
   }
 
   const windowIds = await discoverWithRetry();
+  out?.appendLine(`[window-opacity] discovered windowIds=${JSON.stringify(windowIds)}`);
   if (windowIds.length === 0) {
     vscode.window.showInformationMessage(
-      'vscode-glass: Could not find VS Code window via xprop. window-opacity mode skipped.'
+      'vscode-glass: Could not find a VS Code X11 window via xprop. If VS Code is running on native Wayland (no XWayland), window-opacity is unavailable. inner-glass is still active.'
     );
     return;
   }
 
   const xpropValue = opacityToXpropValue(opacity);
+  out?.appendLine(`[window-opacity] opacity=${opacity} → xpropValue=${xpropValue}`);
   for (const wid of windowIds) {
     try {
-      await execAsync(
-        `xprop -id ${wid} -f _NET_WM_WINDOW_OPACITY 32c -set _NET_WM_WINDOW_OPACITY ${xpropValue}`
-      );
+      const cmd = `xprop -id ${wid} -f _NET_WM_WINDOW_OPACITY 32c -set _NET_WM_WINDOW_OPACITY ${xpropValue}`;
+      out?.appendLine(`[window-opacity] exec: ${cmd}`);
+      await execAsync(cmd);
+      out?.appendLine(`[window-opacity] ✓ set opacity on ${wid}`);
     } catch (err) {
-      vscode.window.showInformationMessage(
-        `vscode-glass: Failed to set opacity for window ${wid}: ${err instanceof Error ? err.message : String(err)}`
-      );
+      const msg = `vscode-glass: Failed to set opacity for window ${wid}: ${err instanceof Error ? err.message : String(err)}`;
+      out?.appendLine(`[window-opacity] ERROR: ${msg}`);
+      vscode.window.showInformationMessage(msg);
     }
   }
 }

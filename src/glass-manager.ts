@@ -1,6 +1,7 @@
 import { GlassConfig } from './config';
 import * as innerGlass from './inner-glass';
 import * as windowOpacity from './window-opacity';
+import * as vscode from 'vscode';
 
 /**
  * Applies the glass effect based on the provided configuration.
@@ -19,8 +20,9 @@ import * as windowOpacity from './window-opacity';
  *
  * @param config - The current {@link GlassConfig} read from user settings
  */
-export async function apply(config: GlassConfig): Promise<void> {
+export async function apply(config: GlassConfig, out?: vscode.OutputChannel): Promise<void> {
   if (!config.enabled) {
+    out?.appendLine('[glass-manager] disabled → cleanup');
     await cleanup();
     return;
   }
@@ -29,12 +31,18 @@ export async function apply(config: GlassConfig): Promise<void> {
   const applyInner = config.mode === 'inner-glass' || config.mode === 'both';
   const applyWindow = (config.mode === 'window-opacity' || config.mode === 'both') && isLinux;
 
+  out?.appendLine(`[glass-manager] isLinux=${isLinux}, applyInner=${applyInner}, applyWindow=${applyWindow}`);
+
   if (applyInner) {
+    out?.appendLine('[glass-manager] applying inner-glass...');
     await innerGlass.apply(config.opacity);
+    out?.appendLine('[glass-manager] inner-glass done');
   }
 
   if (applyWindow) {
-    await windowOpacity.apply(config.opacity);
+    out?.appendLine('[glass-manager] applying window-opacity...');
+    await windowOpacity.apply(config.opacity, out);
+    out?.appendLine('[glass-manager] window-opacity done');
   }
 }
 

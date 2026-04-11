@@ -64,7 +64,19 @@ Applies `inner-glass` first, then `window-opacity`. On non-Linux systems, silent
 Install `x11-utils`: `sudo apt install x11-utils`
 
 **Window opacity not applying (Wayland)**
-Make sure VS Code is running under XWayland, not native Wayland. Check with: `xprop -id $(xdotool getactivewindow) WM_CLASS`
+Make sure VS Code is running under XWayland, not native Wayland. Launch it with:
+```bash
+code --ozone-platform=x11
+```
+Or use the bundled launcher script at `docs/code-x11` for a permanent shortcut.
+
+Check the active backend with: `xprop -id $(xdotool getactivewindow) WM_CLASS`
+
+**Extension not activating / no effect on startup**
+vscode-glass uses the `onStartupFinished` activation event — it activates *after* VS Code
+finishes loading all core components. This is by design (avoids slowing startup). If you
+open the **Output** panel (`Ctrl+Shift+U`) and select **vscode-glass** from the dropdown,
+you should see activation logs within a few seconds of VS Code opening.
 
 **Colors look wrong after disabling the extension**
 Open VS Code settings and clear `workbench.colorCustomizations` manually, or set `vscode-glass.enabled: false` and reload.

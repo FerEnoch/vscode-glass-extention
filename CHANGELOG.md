@@ -14,3 +14,10 @@ All notable changes to vscode-glass will be documented in this file.
 - Live settings reactivity via `onDidChangeConfiguration`
 - Automatic cleanup on extension deactivation
 - Graceful fallback to `inner-glass` when xprop is unavailable or on non-Linux platforms
+
+### Technical notes
+- Uses `onStartupFinished` activation event (not `*`) to avoid slowing down VS Code startup.
+  The glass effect is applied after all core extensions have loaded, which is the correct
+  moment for a purely cosmetic extension like this one.
+- `window-opacity` requires VS Code to run under XWayland. Use `code --ozone-platform=x11`
+  or the bundled `docs/code-x11` launcher script on KDE Plasma + Wayland setups.

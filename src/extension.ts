@@ -19,19 +19,25 @@ import * as glassManager from './glass-manager';
  * @param context - The VS Code extension context, used to register disposables
  */
 export function activate(context: vscode.ExtensionContext): void {
+  const out = vscode.window.createOutputChannel('vscode-glass');
+  out.appendLine(`[activate] Extension activated at ${new Date().toISOString()}`);
+  out.appendLine(`[activate] platform=${process.platform}`);
+
   // Apply glass on activation
   const initialConfig = readConfig();
-  glassManager.apply(initialConfig).catch((err: unknown) => {
-    vscode.window.showErrorMessage(
-      `vscode-glass: Activation failed — ${err instanceof Error ? err.message : String(err)}`
-    );
+  out.appendLine(`[activate] config: enabled=${initialConfig.enabled}, mode=${initialConfig.mode}, opacity=${initialConfig.opacity}`);
+
+  glassManager.apply(initialConfig, out).catch((err: unknown) => {
+    const msg = `vscode-glass: Activation failed — ${err instanceof Error ? err.message : String(err)}`;
+    out.appendLine(`[activate] ERROR: ${msg}`);
+    vscode.window.showErrorMessage(msg);
   });
 
   // React to settings changes
   const configListener = vscode.workspace.onDidChangeConfiguration(e => {
     if (e.affectsConfiguration('vscode-glass')) {
       const newConfig = readConfig();
-      glassManager.apply(newConfig).catch((err: unknown) => {
+      glassManager.apply(newConfig, out).catch((err: unknown) => {
         vscode.window.showErrorMessage(
           `vscode-glass: Failed to apply settings — ${err instanceof Error ? err.message : String(err)}`
         );

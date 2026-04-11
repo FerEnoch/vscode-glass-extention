@@ -1,0 +1,92 @@
+{
+  "name": "vscode-glass",
+  "displayName": "vscode-glass",
+  "description": "Make your VS Code / VSCodium editor background transparent. Glass-like effect with configurable opacity.",
+  "version": "0.1.0",
+  "publisher": "vscode-glass",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Themes",
+    "Other"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vscode-glass/vscode-glass"
+  },
+  "homepage": "https://github.com/vscode-glass/vscode-glass#readme",
+  "bugs": {
+    "url": "https://github.com/vscode-glass/vscode-glass/issues"
+  },
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "keywords": [
+    "transparency",
+    "glass",
+    "opacity",
+    "theme",
+    "aesthetic"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "configuration": {
+      "title": "vscode-glass",
+      "properties": {
+        "vscode-glass.opacity": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1,
+          "default": 0.9,
+          "description": "Background opacity level (0.1 = very transparent, 1.0 = fully opaque)"
+        },
+        "vscode-glass.mode": {
+          "type": "string",
+          "enum": [
+            "inner-glass",
+            "window-opacity",
+            "both"
+          ],
+          "enumDescriptions": [
+            "CSS color token injection — panels become translucent relative to each other. Works on all platforms.",
+            "OS-level window transparency via xprop. Desktop shows through. Linux/XWayland only.",
+            "Both modes combined (default). Best visual effect on Linux."
+          ],
+          "default": "both",
+          "description": "Transparency mode"
+        },
+        "vscode-glass.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable vscode-glass"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "tsc -p ./tsconfig.test.json",
+    "test": "node ./out/test/runTest.js",
+    "lint": "eslint . --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.0",
+    "@types/node": "^18.0.0",
+    "@types/vscode": "^1.60.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "@vscode/test-electron": "^2.3.0",
+    "c8": "^8.0.0",
+    "eslint": "^8.0.0",
+    "mocha": "^10.0.0",
+    "typescript": "^5.0.0"
+  }
+}

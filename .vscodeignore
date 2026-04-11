@@ -1,0 +1,15 @@
+.vscode/**
+.vscode-test/**
+src/**
+test/**
+out/test/**
+node_modules/**
+openspec/**
+docs/**
+.atl/**
+.eslintrc.json
+tsconfig.json
+**/*.map
+**/*.ts
+!out/**
+tsconfig.test.json

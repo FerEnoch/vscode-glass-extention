@@ -1,0 +1,44 @@
+change: vscode-glass-v1
+project: vscode-glass
+updated: 2026-04-10
+
+phases:
+  explore:
+    status: archived
+    artifact: openspec/changes/vscode-glass-explore/exploration.md
+
+  proposal:
+    status: completed  # ✅
+    artifact: openspec/changes/vscode-glass-v1/proposal.md
+    engram_topic: sdd/vscode-glass/proposal
+
+  spec:
+    status: completed  # ✅
+    artifact: openspec/changes/vscode-glass-v1/spec.md
+    engram_topic: sdd/vscode-glass/spec
+
+  design:
+    status: completed  # ✅
+    artifact: openspec/changes/vscode-glass-v1/design.md
+    engram_topic: sdd/vscode-glass/design
+
+  tasks:
+    status: completed  # ✅
+    artifact: openspec/changes/vscode-glass-v1/tasks.md
+    engram_topic: sdd/vscode-glass/tasks
+
+  apply:
+    status: pending  # ⬜
+    notes: >
+      Start with Phase 1 (scaffold) then Phase 2 (utilities) per tasks.md dependency graph.
+      Run sdd-apply skill.
+
+  verify:
+    status: pending  # ⬜
+
+  archive:
+    status: pending  # ⬜
+
+capabilities_introduced:
+  - glass-inner
+  - glass-window-opacity

@@ -1,0 +1,61 @@
+schema: spec-driven
+
+context: |
+  Tech stack: VS Code extension on TypeScript + Node.js + VS Code Extension API + vsce.
+  Architecture: fresh extension workspace; command-driven extension entrypoint with editor/workbench integration.
+  Testing: @vscode/test-electron + Mocha for extension tests; coverage can be added with c8/nyc.
+  Style: ESLint + tsc --noEmit; formatter not installed yet.
+
+strict_tdd: true
+
+testing:
+  detected: 2026-04-10
+  strict_tdd: true
+  test_runner:
+    framework: "@vscode/test-electron + Mocha"
+    command: "npm test"
+  layers:
+    unit:
+      available: true
+      tool: "Mocha"
+    integration:
+      available: true
+      tool: "@vscode/test-electron"
+    e2e:
+      available: true
+      tool: "@vscode/test-electron"
+  coverage:
+    available: true
+    command: "npx c8 npm test"
+  quality_tools:
+    linter:
+      available: true
+      command: "npx eslint ."
+    type_checker:
+      available: true
+      command: "npx tsc --noEmit"
+    formatter:
+      available: false
+      command: ""
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - Identify affected modules/packages
+  specs:
+    - Use Given/When/Then format for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group tasks by phase (infrastructure, implementation, testing)
+    - Use hierarchical numbering (1.1, 1.2, etc.)
+    - Keep tasks small enough to complete in one session
+  apply:
+    - Follow existing code patterns and conventions
+  verify:
+    - Run tests if test infrastructure exists
+    - Compare implementation against every spec scenario
+  archive:
+    - Warn before merging destructive deltas (large removals)

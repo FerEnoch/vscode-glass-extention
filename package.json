@@ -50,16 +50,14 @@
           "type": "string",
           "enum": [
             "inner-glass",
-            "window-opacity",
-            "both"
+            "window-opacity"
           ],
           "enumDescriptions": [
-            "CSS color token injection — panels become translucent relative to each other. Works on all platforms.",
-            "OS-level window transparency via xprop. Desktop shows through. Linux/XWayland only.",
-            "Both modes combined (default). Best visual effect on Linux."
+            "CSS color token injection: panels become translucent relative to each other. Text stays fully opaque. Works on all platforms.",
+            "OS-level window transparency via xprop: the entire VS Code window becomes semi-transparent and your desktop shows through. Text is also affected (X11 limitation). Linux/XWayland only."
           ],
-          "default": "both",
-          "description": "Transparency mode"
+          "default": "inner-glass",
+          "description": "Transparency mode. 'inner-glass' is safe on all platforms and keeps text fully readable. 'window-opacity' requires Linux + XWayland and makes the full window (including text) transparent."
         },
         "vscode-glass.enabled": {
           "type": "boolean",

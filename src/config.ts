@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 
 /** Transparency mode for vscode-glass. */
-export type GlassMode = 'inner-glass' | 'window-opacity' | 'both';
+export type GlassMode = 'inner-glass' | 'window-opacity';
 
 /**
  * Configuration object for vscode-glass, read from `vscode.workspace.getConfiguration('vscode-glass')`.
@@ -9,9 +9,8 @@ export type GlassMode = 'inner-glass' | 'window-opacity' | 'both';
  * @property enabled - Whether the extension is active. When `false`, all transparency effects are removed.
  * @property opacity - Background opacity level from 0.1 (very transparent) to 1.0 (fully opaque).
  * @property mode - Which transparency engine(s) to use:
- *   - `"inner-glass"` — CSS color token injection only (all platforms)
- *   - `"window-opacity"` — xprop-based window transparency (Linux/XWayland only)
- *   - `"both"` — applies inner-glass first, then window-opacity (falls back to inner-glass on non-Linux)
+ *   - `"inner-glass"` — CSS color token injection (all platforms). Text stays fully opaque.
+ *   - `"window-opacity"` — xprop-based window transparency (Linux/XWayland only). Entire window including text becomes semi-transparent.
  */
 export interface GlassConfig {
   enabled: boolean;
@@ -34,6 +33,6 @@ export function readConfig(): GlassConfig {
   return {
     enabled: cfg.get<boolean>('enabled', true),
     opacity: cfg.get<number>('opacity', 0.9),
-    mode: cfg.get<GlassMode>('mode', 'both'),
+    mode: cfg.get<GlassMode>('mode', 'inner-glass'),
   };
 }

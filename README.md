@@ -51,7 +51,11 @@ Injects semi-transparent colors into VS Code's `workbench.colorCustomizations`. 
 ### `window-opacity`
 Uses `xprop` to set the `_NET_WM_WINDOW_OPACITY` property on the VS Code window. The entire window becomes semi-transparent and your desktop wallpaper shows through.
 
-> **Note:** This is an OS-level effect. The X11 compositor applies transparency to the entire window, which means text and UI controls also become semi-transparent. This is a platform limitation, not a bug. If you want text to stay fully opaque, use `inner-glass` instead.
+> **Note:** This is an OS-level effect. The X11 compositor applies transparency to
+> the entire window, including text. However, using a **high-contrast theme** (like
+> a light theme or a dark theme with bright colors like GitHub Dark, Monokai, or
+> Dracula) minimizes the visual impact — text remains readable while the desktop
+> shows through subtly. This is the recommended workaround for `window-opacity` mode.
 
 > Linux only. Requires XWayland (VS Code running under XWayland on Wayland compositors). Requires `x11-utils` installed.
 
@@ -80,7 +84,11 @@ Open VS Code settings and clear `workbench.colorCustomizations` manually, or set
 
 ## Known Limitations
 
-- `window-opacity` makes **all** window content semi-transparent (text included). This is an OS-level X11 limitation — there is no way to make only the background transparent while keeping text fully opaque at the compositor level. Use `inner-glass` if text readability is a priority.
+- `window-opacity` applies transparency to the entire window (text included). This is an
+  X11 compositor limitation, not a bug. Use a **high-contrast theme** to minimize this
+  effect — bright themes (light or colorful dark themes like GitHub Dark, Monokai,
+  Dracula) keep text readable while still showing the desktop through. If text readability is
+  critical, use `inner-glass` instead.
 - `window-opacity` does **not** work on native Wayland without XWayland.
 - The base color for `inner-glass` is hardcoded to `#1e1e1e` (dark theme). Light theme support is planned for v2.
 

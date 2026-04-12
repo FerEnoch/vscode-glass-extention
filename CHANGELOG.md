@@ -9,8 +9,8 @@ All notable changes to vscode-glass will be documented in this file.
   separately and caused user confusion about which effect was active.
 - Default mode changed from `both` to `inner-glass`. Inner-glass is the safe, cross-platform
   choice: text stays fully opaque and no OS-level setup is required.
-- `window-opacity` description now explicitly states that text is also affected (X11 compositor
-  limitation) so users can make an informed choice.
+- `window-opacity` description now documents that text is also affected (X11 compositor limitation)
+  and recommends using a high-contrast theme to minimize the visual impact while still seeing the desktop.
 - `glass-manager.apply()` is now a full state reconciliation: switching modes always cleans up
   the previous mode's effects, leaving a deterministic state.
 

@@ -4,17 +4,16 @@
 > **Date**: 2026-04-10  
 > **Author**: Product Team  
 > **Target Release**: v1.0.0  
-> **Changelog**: v1.1 — Added dual transparency modes (`inner-glass` / `window-opacity` / `both`) and `vscode-glass.mode` setting.
+> **Changelog**: v1.1 — Removed `both` mode. Default changed to `inner-glass`.
 
 ---
 
 ## 1. Overview
 
-`vscode-glass` is a VS Code / VSCodium extension that applies a semi-transparent glass effect to the editor. It supports **two independent transparency modes**, configurable via `settings.json`:
+`vscode-glass` is a VS Code / VSCodium extension that applies a semi-transparent glass effect to the editor. It supports **two transparency modes**, configurable via `settings.json`:
 
-- **`inner-glass`**: Uses VS Code's `workbench.colorCustomizations` API with `#RRGGBBAA` hex colors to make panels semitransparent relative to each other. The desktop wallpaper does NOT show through. Text and all foreground elements remain fully opaque. Works on all platforms (Wayland, X11, macOS, Windows).
+- **`inner-glass`** (default): Uses VS Code's `workbench.colorCustomizations` API with `#RRGGBBAA` hex colors to make panels semitransparent relative to each other. The desktop wallpaper does NOT show through. Text and all foreground elements remain fully opaque. Works on all platforms (Wayland, X11, macOS, Windows).
 - **`window-opacity`**: Uses `xprop -set _NET_WM_WINDOW_OPACITY` (OS-level) to make the entire VS Code window transparent so the desktop wallpaper shows through. Text is also semitransparent at this level, but remains readable at 85–90% opacity. Linux/XWayland only.
-- **`both`** (default): Applies `inner-glass` first (always), then `window-opacity` on Linux. Delivers the best combined visual result.
 
 The user controls transparency level and mode through `settings.json`. The v1 target environment is **Debian Linux with KDE Plasma 6 running on Wayland** (XWayland for `window-opacity` mode).
 
